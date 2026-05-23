@@ -1,0 +1,76 @@
+CREATE DATABASE EmpLeaveManagementDB;
+GO
+
+USE EmpLeaveManagementDB;
+GO
+
+-- TABLES
+CREATE TABLE Employees (
+    EmployeeId   INT PRIMARY KEY IDENTITY,
+    EmployeeName VARCHAR(100),
+    Email        VARCHAR(100),
+    Department   VARCHAR(50)
+);
+
+CREATE TABLE LeaveRequests (
+    LeaveId    INT PRIMARY KEY IDENTITY,
+    EmployeeId INT,
+    LeaveType  VARCHAR(50),
+    FromDate   DATE,
+    ToDate     DATE,
+    Reason     VARCHAR(250),
+    Status     VARCHAR(20) DEFAULT 'Pending'
+);
+GO
+
+-- STORED PROCEDURES
+CREATE PROCEDURE sp_ApplyLeave
+    @EmployeeId INT,
+    @LeaveType  VARCHAR(50),
+    @FromDate   DATE,
+    @ToDate     DATE,
+    @Reason     VARCHAR(250)
+AS
+BEGIN
+    INSERT INTO LeaveRequests
+    (EmployeeId, LeaveType, FromDate, ToDate, Reason, Status)
+    VALUES
+    (@EmployeeId, @LeaveType, @FromDate, @ToDate, @Reason, 'Pending')
+END
+GO
+
+CREATE PROCEDURE sp_GetAllLeaves
+AS
+BEGIN
+    SELECT * FROM LeaveRequests
+END
+GO
+
+CREATE PROCEDURE sp_GetLeaveById
+    @LeaveId INT
+AS
+BEGIN
+    SELECT * FROM LeaveRequests 
+    WHERE LeaveId = @LeaveId
+END
+GO
+
+CREATE PROCEDURE sp_UpdateLeaveStatus
+    @LeaveId INT,
+    @Status  VARCHAR(20)
+AS
+BEGIN
+    UPDATE LeaveRequests
+    SET Status = @Status
+    WHERE LeaveId = @LeaveId
+END
+GO
+
+CREATE PROCEDURE sp_GetLeavesByEmployee
+    @EmployeeId INT
+AS
+BEGIN
+    SELECT * FROM LeaveRequests
+    WHERE EmployeeId = @EmployeeId
+END
+GO
